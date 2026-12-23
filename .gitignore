@@ -28,3 +28,8 @@ failed_categories.txt
 *.log
 debug_*.html
 snippet_*.txt
+
+# Any other export. Only these two CSV files belong in the repo
+*.csv
+!samples/companies.csv
+!zlatna-kniga-categories.csv
