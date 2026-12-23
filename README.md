@@ -2,6 +2,10 @@
 
 Turns public ZK.MK category listings into CSV files for business research and spreadsheet workflows. It extracts company names, primary phone numbers, addresses, cities, listing links and directory IDs. Retail and trading categories can be processed first.
 
+![Terminal output of a short live run](docs/screenshot.png)
+
+*Real output of a short live run on 2026-12-23: three categories, one page each.*
+
 ## Run locally
 
 Use Python 3.10 or newer. From this folder in PowerShell:
