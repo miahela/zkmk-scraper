@@ -22,12 +22,12 @@ Use `--categories path\to\categories.csv` for another input with columns `catego
 `.env.example` documents optional environment variables. The script reads process environment variables; it does not load `.env` files automatically. Set them in PowerShell, for example `$env:ZKMK_OUTPUT = 'demo.csv'`, or use CLI options:
 
 ```powershell
-.\.venv\Scripts\python.exe scraper.py --mode test --categories zlatna-kniga-categories.csv --output demo.csv --priority-output demo-priority.csv --delay 1 2 --max-pages 1
+.\.venv\Scripts\python.exe scraper.py --mode test --categories zlatna-kniga-categories.csv --output demo.csv --priority-output demo-priority.csv --delay 5 6 --max-pages 1
 ```
 
 Each run replaces both output files, including when there are no results. Defaults are `zkmk_companies.csv` and `priority_companies.csv`. Output parent folders must already exist. Output paths must differ from each other and from the input CSV. Keep generated contact data out of version control.
 
-The CSV includes `name`, `category`, `phone`, `address`, `city`, `company_url`, `zkid` and `priority`. Reserved columns `phone2`, `fax`, `activities`, `working_hours` and `website` are currently empty. Listing URLs are preserved as supplied by the page.
+The CSV includes `name`, `category`, `phone`, `address`, `city`, `company_url`, `zkid` and `priority`. Reserved columns `phone2`, `fax`, `activities`, `working_hours` and `website` are currently empty. `company_url` is the full link to the listing.
 
 ## Stack
 
@@ -43,8 +43,8 @@ They can contain real contact details, so inspect them locally before sharing an
 
 - HTML selectors depend on the site's layout. A live check of the three sample categories returned 44 records with no duplicate name and phone pairs. Other categories and pagination still need live verification.
 - Test mode uses up to three categories. Set `--max-pages 1` for a short live check; the default is 50 pages per category.
-- Requests retry three times. A failed request or changed layout can produce an empty or partial CSV without a failing exit code. Warnings explain request failures or pages with no parsed listings. Inspect the output.
+- Requests retry three times, except when the site refuses them (HTTP 403 or 429). A failed request or changed layout can produce an empty or partial CSV without a failing exit code. Warnings explain request failures or pages with no parsed listings. Inspect the output.
 - Repeated pagination URLs stop the category. Companies in multiple categories can still appear more than once.
 - Full mode asks for confirmation between phases and is not designed for unattended scheduling.
 - There is no browser rendering, login, checkpoint or resume support. Only listing-page fields are extracted.
-- Use appropriate delays and check the site's access rules before a larger collection.
+- The default delay is 5 to 6 seconds because the site's robots.txt asks for 5. Check its access rules before a larger collection.

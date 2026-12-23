@@ -155,7 +155,7 @@ class CompanyExtractor:
             phone=phone,
             address=addr.get_text(strip=True) if addr else '',
             city=city.get_text(strip=True) if city else '',
-            company_url=name_link.get('href', ''),
+            company_url=urljoin(ZKMKScraper.BASE_URL, name_link.get('href', '')),
             zkid=div.get('zkid', '') or div.get('id', ''),
         )
 
@@ -180,7 +180,7 @@ class ZKMKScraper:
     OUTPUT_CSV = 'zkmk_companies.csv'
     PRIORITY_CSV = 'priority_companies.csv'
 
-    def __init__(self, categories_csv: str, delay: Tuple[float, float] = (1.0, 2.0),
+    def __init__(self, categories_csv: str, delay: Tuple[float, float] = (5.0, 6.0),
                  output: str = 'zkmk_companies.csv', priority_output: str = 'priority_companies.csv',
                  max_pages: int = 50, debug: bool = False):
         if not 0 <= delay[0] <= delay[1]:
@@ -227,6 +227,10 @@ class ZKMKScraper:
                 time.sleep(random.uniform(*self.delay))
                 return r.text
             except requests.exceptions.RequestException as exc:
+                status = exc.response.status_code if exc.response is not None else None
+                if status in (403, 429):
+                    print(f'\n    Site refused the request (HTTP {status}), not retrying: {url}')
+                    return None
                 if attempt < retries - 1:
                     time.sleep(2 ** attempt)
                 else:
@@ -348,8 +352,8 @@ def main():
         help='path to the categories CSV (default: zlatna-kniga-categories.csv)',
     )
     parser.add_argument(
-        '--delay', nargs=2, type=float, metavar=('MIN', 'MAX'), default=[1.0, 2.0],
-        help='request delay range in seconds (default: 1.0 2.0)',
+        '--delay', nargs=2, type=float, metavar=('MIN', 'MAX'), default=[5.0, 6.0],
+        help='request delay range in seconds (default: 5.0 6.0, robots.txt asks for 5)',
     )
     parser.add_argument('--output', default=os.getenv('ZKMK_OUTPUT', 'zkmk_companies.csv'))
     parser.add_argument('--priority-output', default=os.getenv('ZKMK_PRIORITY_OUTPUT', 'priority_companies.csv'))

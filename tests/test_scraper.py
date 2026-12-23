@@ -36,6 +36,22 @@ class ScraperTests(unittest.TestCase):
             self.scraper._scrape_category(self.scraper.categories.categories[0])
         self.assertEqual(get.call_count, 1)
 
+    def test_blocked_request_is_not_retried(self):
+        for status in (403, 429):
+            response = requests.Response()
+            response.status_code = status
+            with self.subTest(status=status), patch('scraper.time.sleep'), \
+                    patch.object(self.scraper.session, 'get', return_value=response) as get, \
+                    patch('sys.stdout', new_callable=io.StringIO) as output:
+                self.assertIsNone(self.scraper._get('https://zk.mk/demo'))
+                self.assertEqual(get.call_count, 1)
+                self.assertIn(f'HTTP {status}', output.getvalue())
+
+    def test_default_delay_respects_robots_txt(self):
+        scraper = ZKMKScraper(str(self.categories))
+        self.addCleanup(scraper.session.close)
+        self.assertGreaterEqual(scraper.delay[0], 5)
+
     def test_request_failure_is_visible(self):
         with patch.object(self.scraper.session, 'get', side_effect=requests.exceptions.Timeout('demo timeout')), \
                 patch('scraper.time.sleep'), patch('sys.stdout', new_callable=io.StringIO) as output:
@@ -94,7 +110,7 @@ class ScraperTests(unittest.TestCase):
         self.assertEqual(len(companies), 1)
         self.assertEqual(companies[0].name, 'Example Workshop')
         self.assertEqual(companies[0].phone, 'DEMO-PHONE')
-        self.assertEqual(companies[0].company_url, '/example')
+        self.assertEqual(companies[0].company_url, 'https://zk.mk/example')
 
 
 if __name__ == '__main__':
